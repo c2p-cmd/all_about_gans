@@ -1,0 +1,62 @@
+[
+ {
+  "name": "real drawings (unseen)",
+  "knn_pix": 0.885375,
+  "fd_pix": 1.0050535522751298,
+  "knn_rnd": 0.78725,
+  "fd_rnd": 8.60788576764131,
+  "prec_pix": 0.930375,
+  "rec_pix": 0.925625,
+  "prec_rnd": 0.9105000000000001,
+  "rec_rnd": 0.91525,
+  "grey": 0.13707684948979593
+ },
+ {
+  "name": "hand-tuned CVAE (16-mix prior + sharpen)",
+  "knn_pix": 0.863625,
+  "fd_pix": 1.7243181170182962,
+  "knn_rnd": 0.75825,
+  "fd_rnd": 31.50604995916848,
+  "prec_pix": 0.9062499999999999,
+  "rec_pix": 0.9066250000000001,
+  "prec_rnd": 0.9163749999999998,
+  "rec_rnd": 0.733875,
+  "grey": 0.13208864795918368
+ },
+ {
+  "name": "linear generator (MPPCA)",
+  "knn_pix": 0.88975,
+  "fd_pix": 1.849829310087079,
+  "knn_rnd": 0.740125,
+  "fd_rnd": 55.90699621025318,
+  "prec_pix": 0.9463749999999999,
+  "rec_pix": 0.7615,
+  "prec_rnd": 0.921,
+  "rec_rnd": 0.6355,
+  "grey": 0.13085108418367347
+ },
+ {
+  "name": "MPPCA + hand-built discriminator filter (top 50%)",
+  "knn_pix": 0.894625,
+  "fd_pix": 2.217442229128841,
+  "knn_rnd": 0.780125,
+  "fd_rnd": 38.69263488372931,
+  "prec_pix": 0.923625,
+  "rec_pix": 0.8277500000000001,
+  "prec_rnd": 0.919,
+  "rec_rnd": 0.6391249999999999,
+  "grey": 0.14004623724489795
+ },
+ {
+  "name": "hand-tuned CVAE + discriminator filter (top 50%)",
+  "knn_pix": 0.849125,
+  "fd_pix": 2.972631942179359,
+  "knn_rnd": 0.732125,
+  "fd_rnd": 44.345542620702844,
+  "prec_pix": 0.8859999999999999,
+  "rec_pix": 0.9025,
+  "prec_rnd": 0.9195,
+  "rec_rnd": 0.7271249999999999,
+  "grey": 0.13535794005102042
+ }
+]
