@@ -32,6 +32,20 @@ The trade-off is likelihood. Sharpening makes the decoder over-confident, so hel
 
 Hyper-parameters (k, d, t, M) were chosen on a separate set (rows 100k+, a different seed). The table above uses rows 110k–113k and seed 2026.
 
+## Other gradient-free ideas tried (none adopted)
+
+These were tuned on rows 100k+ with seed 123, then the prior sizes were re-checked on rows 110k+ with two seeds. All are measured against the 16-mixture prior + sharpen ×2 above. Scores use the pixel-PCA judge and the random-CNN judge from `../../handbuilt_cgan`.
+
+| idea | result |
+|---|---|
+| Encoder→decoder refinement chain (1–4 steps, mean or sampled z) | Slightly more recognisable (random-CNN kNN 0.76 → 0.78), but FD worsens at every step (39 → 44–74) and strokes thin out. |
+| Self-consistency filter (keep the 50% the model reconstructs best) | kNN up, but diversity drops (recall 0.77 → 0.71) and FD 39 → 66: it keeps prototypical drawings. |
+| Hand-written stroke thinning (3×3 box filter removes solidly filled interiors) | Worse on every metric. Samples have barely more solid fill than real drawings (2.8% vs 2.4%). |
+| More prior components (M = 32, 64) | Within seed noise of M = 16 on the final split (random-CNN FD 29.2–30.4 for all three). |
+| Prior temperature 0.9 / 1.1 | Trades recognisability against diversity; FD is not better. |
+
+Within the no-gradient-descent rule, this model has plateaued. The remaining gap to real drawings (random-CNN FD about 30 vs 8.6 real-vs-real) comes from the decoder itself, whose shapes are simplified and blobby, and changing that requires training.
+
 ## Files
 
 - `cvae_handtuned.safetensors`: same keys and shapes as `cvae_epoch_120`, with sharpening applied, so it drops into the app as-is. It loads into `../cvae.py`'s `CVAE(latent_dim=32, max_filters=64)` with `strict=True`.
