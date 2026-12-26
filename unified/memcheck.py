@@ -6,6 +6,7 @@
 2. For each generated CIFAR image: is its nearest neighbour among 10k training images or among the 10k
    held-out images? Without copying it is 50/50. Measured in pixels and in Inception features.
 """
+
 import sys
 
 import numpy as np
@@ -71,13 +72,17 @@ for path in sys.argv[2:]:
     print(f"\n=== {path} (step {ck['step']})")
     for s in STYLES:
         a, b = loss(net, s, "train", ts), loss(net, s, "test", ts)
-        print(f"loss {s:10s} train {a.mean():.4f}  held-out {b.mean():.4f}  gap {100 * (b.mean() / a.mean() - 1):+.1f}%"
-              f"   by t {dict(zip(ts, (100 * (b / a - 1)).round(1).tolist()))}")
+        print(
+            f"loss {s:10s} train {a.mean():.4f}  held-out {b.mean():.4f}  gap {100 * (b.mean() / a.mean() - 1):+.1f}%"
+            f"   by t {dict(zip(ts, (100 * (b / a - 1)).round(1).tolist()))}"
+        )
     y = torch.tensor([CID[c] for c in CIFAR], device=D).repeat(N // 10)
     for w in (1.0, 2.0):
         g = torch.Generator(D).manual_seed(11)
         with torch.autocast(D, torch.bfloat16):
-            x = torch.cat([sample(net, torch.full_like(k, STYLES.index("cifar10")), k, w=w, generator=g) for k in y.split(2000)])
+            x = torch.cat(
+                [sample(net, torch.full_like(k, STYLES.index("cifar10")), k, w=w, generator=g) for k in y.split(2000)]
+            )
         for n, f in spaces.items():
             q = f(x)
             tr, te, trf, tef = ref[n]
@@ -88,8 +93,10 @@ for path in sys.argv[2:]:
             # yardstick: how close unseen real photos are to the training set
             real = torch.minimum(nearest(te, tr)[0], nearest(te, trf)[0])
             cut = torch.quantile(real, 0.01)
-            print(f"copy w={w} {n:9s} closer to training than held-out: {100 * (d10 < dte).float().mean():.1f}% (50 = no copying)"
-                  f" | nearer to a training photo than 99% of real unseen photos are: {100 * (full < cut).float().mean():.2f}% (1 expected)")
+            print(
+                f"copy w={w} {n:9s} closer to training than held-out: {100 * (d10 < dte).float().mean():.1f}% (50 = no copying)"
+                f" | nearer to a training photo than 99% of real unseen photos are: {100 * (full < cut).float().mean():.2f}% (1 expected)"
+            )
             if n == "inception" and w == 2.0:
                 k = full.argsort()[:12]
                 near = torch.where((d <= df)[k][:, None, None, None], xtr[idx[k]], xtr[idx[k]].flip(3))

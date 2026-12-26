@@ -1,4 +1,5 @@
 """MLX against PyTorch's reference outputs.   python test_parity.py ../export_final [cpu]"""
+
 import sys
 import time
 
@@ -33,7 +34,7 @@ t0 = time.time()
 img = g.sample(i("s_style"), i("s_a"), f("s_w"), noise=nhwc("s_noise"))
 check("full sample, 20 steps, fp32", img, nhwc("s_img"), 1e-2)
 print(f"      {(time.time() - t0) / img.shape[0]:.3f} s per image")
-if "cpu" not in sys.argv:       # half precision is for the Mac's GPU
+if "cpu" not in sys.argv:  # half precision is for the Mac's GPU
     h = UniGen(folder, mx.float16)
     check("UNetCore fp16", h.core(nhwc("x"), c), nhwc("v"), 5e-2)
 sys.exit(not ok)

@@ -1,8 +1,9 @@
 """On the KR260: run the full sampler, UNetCore on the DPU and everything else in float on the ARM CPU.
 
-    python3 run_board.py <deploy dir>        # needs unetcore.xmodel, check.npz, board.npz; writes board_out.npz
-    python3 run_board.py <deploy dir> fid    # the 48k images for scoring, into fid/ (hours; resumable)
+python3 run_board.py <deploy dir>        # needs unetcore.xmodel, check.npz, board.npz; writes board_out.npz
+python3 run_board.py <deploy dir> fid    # the 48k images for scoring, into fid/ (hours; resumable)
 """
+
 import os
 import sys
 import time
@@ -12,9 +13,12 @@ import vart
 import xir
 
 d = sys.argv[1]
-graph = xir.Graph.deserialize(os.path.join(d, "unetcore.xmodel"))   # must outlive the runner
-dpu = [s for s in graph.get_root_subgraph().toposort_child_subgraph()
-       if s.has_attr("device") and s.get_attr("device").upper() == "DPU"]
+graph = xir.Graph.deserialize(os.path.join(d, "unetcore.xmodel"))  # must outlive the runner
+dpu = [
+    s
+    for s in graph.get_root_subgraph().toposort_child_subgraph()
+    if s.has_attr("device") and s.get_attr("device").upper() == "DPU"
+]
 assert len(dpu) == 1
 runner = vart.Runner.create_runner(dpu[0], "run")
 its, ot = runner.get_input_tensors(), runner.get_output_tensors()[0]
@@ -39,7 +43,10 @@ def core(x, c):
 
 z = np.load(os.path.join(d, "check.npz"))
 y = core(z["x"][0].transpose(1, 2, 0), z["c"].reshape(-1))
-print("one pass vs quantizer simulation, max difference in INT8 steps:", np.abs(y - z["y_sim"][0].transpose(1, 2, 0)).max() / oscale)
+print(
+    "one pass vs quantizer simulation, max difference in INT8 steps:",
+    np.abs(y - z["y_sim"][0].transpose(1, 2, 0)).max() / oscale,
+)
 
 b = np.load(os.path.join(d, "board.npz"))
 noise, idx, c_cls, c_none, ts, w = b["noise"].transpose(0, 2, 3, 1), b["idx"], b["c_cls"], b["c_none"], b["ts"], b["w"]
@@ -57,6 +64,7 @@ def generate(x, row):
 
 if len(sys.argv) > 2 and sys.argv[2] == "fid":
     from fid_jobs import CHUNK, jobs, noise_for
+
     os.makedirs(os.path.join(d, "fid"), exist_ok=True)
     t0, done = time.time(), 0
     for name, k, rows in jobs([str(r) for r in b["rows"]]):

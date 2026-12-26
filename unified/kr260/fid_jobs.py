@@ -1,5 +1,6 @@
 """Which images are generated for scoring. Shared by the board and the GPU machine, so that both start from
 the same noise. Same classes and counts as evaluate.py: 10k per style, plus 1000 per original QuickDraw class."""
+
 import zlib
 
 import numpy as np
@@ -14,10 +15,10 @@ def jobs(rows):
         own = [i for i, r in enumerate(rows) if r.split("/")[0] == s]
         sets[s] = np.tile(own, 10_000 // len(own) + 1)[:10_000]
     sets["qd8"] = np.repeat([i for i, r in enumerate(rows) if r.startswith("quickdraw/")][:8], 1000)
-    for k in range(40):         # interleaved, so a partial run already covers every set
+    for k in range(40):  # interleaved, so a partial run already covers every set
         for name, y in sets.items():
             if k * CHUNK < len(y):
-                yield name, k, y[k * CHUNK:(k + 1) * CHUNK]
+                yield name, k, y[k * CHUNK : (k + 1) * CHUNK]
 
 
 def noise_for(name, k):

@@ -1,7 +1,8 @@
 """On the GPU machine: INT8 images from the KR260 against float images from the same noise.
 
-    python score_board.py runs/x/final.pt deploy_final     # reads deploy_final/fid/*.npy
+python score_board.py runs/x/final.pt deploy_final     # reads deploy_final/fid/*.npy
 """
+
 import glob
 import json
 import os

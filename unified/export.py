@@ -7,6 +7,7 @@ unigen.npz          the same weights
 config.json         classes, styles, size, sampler settings, guidance per style
 golden.npz          fixed inputs with PyTorch fp32 outputs for CondEncoder, UNetCore and a full sample
 """
+
 import json
 import os
 import sys
@@ -35,7 +36,9 @@ def fold_all(core):
     n = 0
     for m in list(core.modules()):
         for c, b in (("conv1", "norm1"), ("conv2", "norm2"), ("skip", "skipnorm"), ("conv", "norm"), ("stem", "norm")):
-            if isinstance(getattr(m, b, None), nn.BatchNorm2d) and isinstance(getattr(m, c, None), (nn.Conv2d, nn.ConvTranspose2d)):
+            if isinstance(getattr(m, b, None), nn.BatchNorm2d) and isinstance(
+                getattr(m, c, None), (nn.Conv2d, nn.ConvTranspose2d)
+            ):
                 fold(getattr(m, c), getattr(m, b))
                 setattr(m, b, nn.Identity())
                 n += 1
@@ -69,9 +72,38 @@ if __name__ == "__main__":
     sd = {k: q.contiguous().clone() for k, q in net.state_dict().items()}
     save_file(sd, f"{out}/unigen.safetensors")
     np.savez(f"{out}/unigen.npz", **{k: q.numpy() for k, q in sd.items()})
-    json.dump(dict(styles=STYLES, classes=CLASSES, style_classes=STYLE_CLASSES, channels=SIZES[ck["arch"]["size"]],
-                   no_style=len(STYLES), no_class=len(CLASSES), steps=20, guidance=GUIDE, image=[32, 32, 3],
-                   grey_styles=[s for s in STYLES if s != "cifar10"], step=ck["step"]), open(f"{out}/config.json", "w"), indent=1)
-    np.savez(f"{out}/golden.npz", style=style, a=a, b=b, mix=mix, t=t, r=r, x=x, c=c, v=v,
-             s_style=ss, s_a=sa, s_w=w, s_noise=z, s_img=img)
+    json.dump(
+        dict(
+            styles=STYLES,
+            classes=CLASSES,
+            style_classes=STYLE_CLASSES,
+            channels=SIZES[ck["arch"]["size"]],
+            no_style=len(STYLES),
+            no_class=len(CLASSES),
+            steps=20,
+            guidance=GUIDE,
+            image=[32, 32, 3],
+            grey_styles=[s for s in STYLES if s != "cifar10"],
+            step=ck["step"],
+        ),
+        open(f"{out}/config.json", "w"),
+        indent=1,
+    )
+    np.savez(
+        f"{out}/golden.npz",
+        style=style,
+        a=a,
+        b=b,
+        mix=mix,
+        t=t,
+        r=r,
+        x=x,
+        c=c,
+        v=v,
+        s_style=ss,
+        s_a=sa,
+        s_w=w,
+        s_noise=z,
+        s_img=img,
+    )
     print("exported", len(sd), "tensors,", sum(q.numel() for q in sd.values()), "values")

@@ -7,6 +7,7 @@
 
 BatchNorm is already folded into the convs. Images are NHWC here (PyTorch: NCHW).
 """
+
 import json
 import math
 import os
@@ -17,7 +18,7 @@ RES = (32, 16, 8, 4)
 
 
 def hsig(x):
-    return mx.clip(x / 6 + 0.5, 0, 1)       # PyTorch's hardsigmoid
+    return mx.clip(x / 6 + 0.5, 0, 1)  # PyTorch's hardsigmoid
 
 
 def up2(x):
@@ -35,7 +36,9 @@ class UniGen:
         self.cfg = json.load(open(os.path.join(folder, "config.json")))
         p = mx.load(os.path.join(folder, "unigen.safetensors"))
         for k, v in p.items():
-            if v.ndim == 4:     # conv: (out, in, H, W) -> (out, H, W, in); transposed conv: (in, out, H, W) -> (out, H, W, in)
+            if (
+                v.ndim == 4
+            ):  # conv: (out, in, H, W) -> (out, H, W, in); transposed conv: (in, out, H, W) -> (out, H, W, in)
                 v = v.transpose(1, 2, 3, 0) if k == "core.condmap.stem.weight" else v.transpose(0, 2, 3, 1)
             p[k] = v.astype(dtype if k.startswith("core.") else mx.float32)
         mx.eval(p)
@@ -78,8 +81,15 @@ class UniGen:
     def cond(self, style, a, b, mix, t, r):
         p, mix = self.p, mix[:, None]
         ea, eb = p["cond.cls.weight"][a], p["cond.cls.weight"][b]
-        h = mx.concatenate([p["cond.style.weight"][style], ea + mix * (eb - ea),
-                            self.linear("time_t", time_features(t)), self.linear("time_dt", time_features(t - r))], axis=1)
+        h = mx.concatenate(
+            [
+                p["cond.style.weight"][style],
+                ea + mix * (eb - ea),
+                self.linear("time_t", time_features(t)),
+                self.linear("time_dt", time_features(t - r)),
+            ],
+            axis=1,
+        )
         for f in ("fc1", "fc2"):
             h = self.linear(f, h)
             h = h * mx.sigmoid(h)
@@ -108,8 +118,13 @@ class UniGen:
         c = self.cfg
         ids = lambda i: mx.full((n,), i, dtype=mx.int32)
         w = mx.full((n,), c["guidance"][style] if w is None else w)
-        x = self.sample(ids(c["styles"].index(style)), ids(c["classes"].index(cls)), w,
-                        None if cls2 is None else ids(c["classes"].index(cls2)), steps=steps)
+        x = self.sample(
+            ids(c["styles"].index(style)),
+            ids(c["classes"].index(cls)),
+            w,
+            None if cls2 is None else ids(c["classes"].index(cls2)),
+            steps=steps,
+        )
         if style in c["grey_styles"]:
             x = mx.repeat(x.mean(axis=-1, keepdims=True), 3, axis=-1)
         return (x + 1) / 2

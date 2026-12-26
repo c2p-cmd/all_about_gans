@@ -6,6 +6,7 @@
 wandb: run `wandb login` once. Without a login the run is logged offline into runs/<name>/wandb and
 can be uploaded later with `wandb sync`. --wandb disabled turns it off.
 """
+
 import argparse
 import copy
 import json
@@ -42,7 +43,9 @@ p.add_argument("--eval-min", type=float, default=0.0, help="score every this man
 p.add_argument("--no-final-eval", action="store_true")
 p.add_argument("--overfit", type=int, default=0)
 p.add_argument("--seed", type=int, default=0)
-p.add_argument("--w", type=float, default=None, help="guidance for samples and scores (default: evaluate.GUIDE per style)")
+p.add_argument(
+    "--w", type=float, default=None, help="guidance for samples and scores (default: evaluate.GUIDE per style)"
+)
 p.add_argument("--data", default="data")
 p.add_argument("--raw", default="raw")
 p.add_argument("--wandb", default="auto", choices=["auto", "online", "offline", "disabled"])
@@ -73,8 +76,12 @@ decay, plain = [], []
 for m in model.modules():
     for n, q in m.named_parameters(recurse=False):
         (decay if n == "weight" and isinstance(m, (nn.Conv2d, nn.ConvTranspose2d, nn.Linear)) else plain).append(q)
-opt = torch.optim.AdamW([dict(params=decay, weight_decay=0.01), dict(params=plain, weight_decay=0.0)],
-                        lr=a.lr, betas=(0.9, 0.99), fused=True)
+opt = torch.optim.AdamW(
+    [dict(params=decay, weight_decay=0.01), dict(params=plain, weight_decay=0.0)],
+    lr=a.lr,
+    betas=(0.9, 0.99),
+    fused=True,
+)
 data = GPUData(a.data, overfit=a.overfit)
 params, ema_params = list(model.parameters()), list(ema.parameters())
 bns = [m for m in model.modules() if isinstance(m, nn.BatchNorm2d)]
@@ -117,10 +124,26 @@ def has_key():
 
 mode = a.wandb if a.wandb != "auto" else ("online" if logged_in() else "offline")
 # Only metrics, settings and sample images are sent: no code, git remote or machine/host details.
-run = wandb.init(project=a.project, entity=a.entity, group=a.group, name=a.name, id=wandb_id, resume="allow",
-                 dir=out, mode=mode, config={**vars(a), "params_core": sum(q.numel() for q in model.core.parameters())},
-                 settings=wandb.Settings(disable_git=True, save_code=False, disable_code=True, disable_job_creation=True,
-                                         x_disable_meta=True, host="gpu", console="off"))
+run = wandb.init(
+    project=a.project,
+    entity=a.entity,
+    group=a.group,
+    name=a.name,
+    id=wandb_id,
+    resume="allow",
+    dir=out,
+    mode=mode,
+    config={**vars(a), "params_core": sum(q.numel() for q in model.core.parameters())},
+    settings=wandb.Settings(
+        disable_git=True,
+        save_code=False,
+        disable_code=True,
+        disable_job_creation=True,
+        x_disable_meta=True,
+        host="gpu",
+        console="off",
+    ),
+)
 wandb_id = run.id
 run.define_metric("train/images")
 run.define_metric("*", step_metric="train/images")
@@ -167,18 +190,29 @@ def grid(net, per=12):
     y = torch.tensor([CID[r[1]] for r in rows], device="cuda").repeat_interleave(per)
     noise = torch.randn(len(s), 3, 32, 32, device="cuda", generator=torch.Generator("cuda").manual_seed(1234))
     from evaluate import GUIDE
+
     w = torch.tensor([GUIDE[r[0]] if a.w is None else a.w for r in rows], device="cuda")
     with torch.autocast("cuda", torch.bfloat16):
         x = sample(net, s, y, noise=noise, w=w.repeat_interleave(per)[:, None, None, None])
     x = ((x + 1) * 127.5).round().clamp(0, 255).byte().reshape(len(rows), per, 3, 32, 32)
-    n = (len(rows) + 1) // 2                      # two columns of rows
+    n = (len(rows) + 1) // 2  # two columns of rows
     x = torch.cat([x, x.new_zeros(2 * n - len(rows), per, 3, 32, 32)]).reshape(2, n, per, 3, 32, 32)
     return x.permute(1, 4, 0, 2, 5, 3).reshape(n * 32, 2 * per * 32, 3).cpu().numpy()
 
 
 def save(net=None):
-    ck = dict(model=model.state_dict(), ema=ema.state_dict(), opt=opt.state_dict(), step=step, elapsed=elapsed,
-              frozen=frozen, wandb_id=wandb_id, arch=arch, classes=CLASSES, styles=STYLES)
+    ck = dict(
+        model=model.state_dict(),
+        ema=ema.state_dict(),
+        opt=opt.state_dict(),
+        step=step,
+        elapsed=elapsed,
+        frozen=frozen,
+        wandb_id=wandb_id,
+        arch=arch,
+        classes=CLASSES,
+        styles=STYLES,
+    )
     ck["ema_eval"] = (net or eval_model()).state_dict()
     torch.save(ck, CKPT + ".tmp")
     os.replace(CKPT + ".tmp", CKPT)
@@ -200,7 +234,16 @@ def heldout_gap(net):
     r = {}
     for i, s in enumerate(STYLES):
         m = {}
-        for part, (x, y) in (("train", (data.x[s][:: max(1, len(data.x[s]) // 5000)][:5000], data.y[s][:: max(1, len(data.y[s]) // 5000)][:5000])), ("heldout", data.held[s])):
+        for part, (x, y) in (
+            (
+                "train",
+                (
+                    data.x[s][:: max(1, len(data.x[s]) // 5000)][:5000],
+                    data.y[s][:: max(1, len(data.y[s]) // 5000)][:5000],
+                ),
+            ),
+            ("heldout", data.held[s]),
+        ):
             g, tot = torch.Generator("cuda").manual_seed(5), []
             x = to_model(x)
             for t in (0.3, 0.5, 0.7):
@@ -220,6 +263,7 @@ scorer = None
 def score(net, tag="eval"):
     global scorer
     from evaluate import Scorer, model_generator
+
     scorer = scorer or Scorer(a.data, a.raw)
     r = {f"{tag}/{k}": v for k, v in scorer(model_generator(net, w=a.w)).items()}
     r.update(heldout_gap(net))
@@ -250,16 +294,20 @@ acc, last, since = [], time.time(), step
 next_ckpt = elapsed + a.ckpt_min * 60
 next_eval = elapsed + a.eval_min * 60 if a.eval_min else math.inf
 next_keep = elapsed + a.keep_min * 60
-clock = time.time()             # only training time counts: scoring and compiling BatchNorm stats do not
+clock = time.time()  # only training time counts: scoring and compiling BatchNorm stats do not
 while elapsed < total and not stop:
     frac = elapsed / total
     if bns and not frozen and frac >= a.freeze:
         torch.cuda.synchronize()
         recompute_bn(model, bns)
-        frozen = True           # recompute_bn leaves the layers in eval mode: fixed statistics from here on
+        frozen = True  # recompute_bn leaves the layers in eval mode: fixed statistics from here on
         print(f"step {step}: BatchNorm statistics frozen", flush=True)
         clock = time.time()
-    lr = a.lr * min(1.0, (step + 1) / a.warmup) * (0.5 * (1 + math.cos(math.pi * max(0.0, (frac - 0.5) / 0.5))) * 0.98 + 0.02)
+    lr = (
+        a.lr
+        * min(1.0, (step + 1) / a.warmup)
+        * (0.5 * (1 + math.cos(math.pi * max(0.0, (frac - 0.5) / 0.5))) * 0.98 + 0.02)
+    )
     for g in opt.param_groups:
         g["lr"] = lr
     x, s, y = data.batch(a.batch)
@@ -279,7 +327,7 @@ while elapsed < total and not stop:
         torch._foreach_lerp_(ema_params, params, 1 - d)
     acc.append(torch.stack([loss.detach(), gn.detach()] + [each[data.slices[k]].detach().mean() for k in STYLES]))
     if step % 100 == 0:
-        q = torch.stack(acc).mean(0).tolist()       # waits for the GPU, so the clock below is honest
+        q = torch.stack(acc).mean(0).tolist()  # waits for the GPU, so the clock below is honest
         now = time.time()
         elapsed += now - clock
         clock = now
@@ -289,17 +337,29 @@ while elapsed < total and not stop:
             run.finish(exit_code=1)
             raise SystemExit(1)
         ips = (step - since) * a.batch / (now - last)
-        run.log({"train/loss": q[0], "train/grad_norm": q[1], "train/lr": lr, "train/images_per_s": ips,
-                 "train/hours": elapsed / 3600, "train/bn_frozen": int(frozen), "train/step": step,
-                 "train/gpu_mem_gb": torch.cuda.max_memory_allocated() / 2**30,
-                 **{f"loss/{k}": q[2 + i] for i, k in enumerate(STYLES)}, "train/images": step * a.batch})
+        run.log(
+            {
+                "train/loss": q[0],
+                "train/grad_norm": q[1],
+                "train/lr": lr,
+                "train/images_per_s": ips,
+                "train/hours": elapsed / 3600,
+                "train/bn_frozen": int(frozen),
+                "train/step": step,
+                "train/gpu_mem_gb": torch.cuda.max_memory_allocated() / 2**30,
+                **{f"loss/{k}": q[2 + i] for i, k in enumerate(STYLES)},
+                "train/images": step * a.batch,
+            }
+        )
         if step % 500 == 0 or a.overfit:
             print(f"step {step} {elapsed / 60:.1f}min loss {q[0]:.4f} gn {q[1]:.2f} {ips:.0f} img/s", flush=True)
         acc, last, since = [], now, step
         if elapsed >= next_ckpt or elapsed >= next_eval:
             net = snapshot()
             if elapsed >= next_keep:
-                torch.save(dict(ema_eval=net.state_dict(), arch=arch, step=step, elapsed=elapsed), f"{out}/ema_{step:07d}.pt")
+                torch.save(
+                    dict(ema_eval=net.state_dict(), arch=arch, step=step, elapsed=elapsed), f"{out}/ema_{step:07d}.pt"
+                )
                 next_keep = elapsed + a.keep_min * 60
             if elapsed >= next_eval:
                 score(net)

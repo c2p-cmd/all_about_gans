@@ -7,6 +7,7 @@
     python evaluate.py --floor              # real held-out images: the best any model can score
     python evaluate.py --ckpt runs/x/last.pt
 """
+
 import argparse
 import json
 import os
@@ -37,6 +38,7 @@ def as_uint8(x, style):
 class FID:
     def __init__(self, data_root, device="cuda", n_ref=50_000):
         from pytorch_fid.inception import InceptionV3
+
         self.net = InceptionV3([InceptionV3.BLOCK_INDEX_BY_DIM[2048]]).to(device).eval()
         self.device, self.root, self.ref = device, data_root, {}
         for s in STYLES:
@@ -54,7 +56,7 @@ class FID:
     def stats(self, x, style, bs=500):
         f = []
         for i in range(0, len(x), bs):
-            f.append(self.net(as_uint8(x[i:i + bs], style).float() / 255)[0].flatten(1).double())
+            f.append(self.net(as_uint8(x[i : i + bs], style).float() / 255)[0].flatten(1).double())
         f = torch.cat(f)
         return f.mean(0), torch.cov(f.T)
 
@@ -72,6 +74,7 @@ class Scorer:
         os.environ["QUICKDRAW_DIR"] = os.path.join(raw_root, "quickdraw")
         sys.path.insert(0, os.environ.get("QD_METRICS", os.path.join(HERE, "..", "quick_draw", "vae", "hand_tuned")))
         import metrics
+
         assert metrics.CATS == QD[:8]
         self.metrics, self.device = metrics, device
         self.fid = FID(data_root, device)
@@ -106,25 +109,37 @@ def real_generator(data_root, device="cuda"):
         for c in np.unique(y):
             pool, w = np.where(ty == c)[0], np.where(y == c)[0]
             if s == "quickdraw":
-                pool = pool[2000:] if len(w) == 1000 else pool   # rows 112k+, as in hand_tuned/run.py
+                pool = pool[2000:] if len(w) == 1000 else pool  # rows 112k+, as in hand_tuned/run.py
             # MNIST's test set has under 1000 of some digits: those few repeat
             idx[w] = pool[np.arange(len(w)) % len(pool)]
         return to_model(torch.from_numpy(x[idx]).to(device))
+
     return gen
 
 
 def model_generator(model, steps=20, w=None, seed=0, bs=2000):
     """w: one guidance for every style, or None for GUIDE."""
     from flow import sample
+
     g = torch.Generator("cuda").manual_seed(seed)
 
     def gen(s, y):
         out = []
         for i in range(0, len(y), bs):
-            yy = y[i:i + bs]
+            yy = y[i : i + bs]
             with torch.autocast("cuda", torch.bfloat16):
-                out.append(sample(model, torch.full_like(yy, STYLES.index(s)), yy, steps=steps, w=GUIDE[s] if w is None else w, generator=g))
+                out.append(
+                    sample(
+                        model,
+                        torch.full_like(yy, STYLES.index(s)),
+                        yy,
+                        steps=steps,
+                        w=GUIDE[s] if w is None else w,
+                        generator=g,
+                    )
+                )
         return torch.cat(out)
+
     return gen
 
 
@@ -142,6 +157,7 @@ if __name__ == "__main__":
         print(json.dumps(scorer(real_generator(a.data)), indent=1))
     else:
         from flow import UniGen
+
         ck = torch.load(a.ckpt, map_location="cuda", weights_only=True)
         model = UniGen(**ck["arch"]).cuda().eval()
         model.load_state_dict(ck["ema_eval"])

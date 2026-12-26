@@ -1,0 +1,2 @@
+line-length = 120
+target-version = "py37"  # core.py and kr260/quantize.py also run in the Vitis AI 2.5 container
