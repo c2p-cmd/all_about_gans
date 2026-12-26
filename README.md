@@ -1,6 +1,6 @@
 # Generative Models: GANs and VAEs
 
-## M608 Business Project in Computer Science
+<!-- ## M608 Business Project in Computer Science -->
 
 A comprehensive exploration of Generative Adversarial Networks (GANs) and Variational Autoencoders (VAEs) across multiple datasets and architectures, including a mobile application for model deployment.
 
