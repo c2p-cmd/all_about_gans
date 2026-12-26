@@ -75,11 +75,11 @@ out = ReLU(h + skip(x))                # skip: identity, or conv1x1 + BN
 | Combine | residual add, channel concat | any slicing, adding a constant |
 | Cheaper convs | depthwise | grouped convs (**run, but give wrong numbers**) |
 
-| Size | Channels | Params | GMAC per pass | DPU time per pass (estimate) |
+| Size | Channels | Params | GFLOPs per pass | DPU time per pass (estimate) |
 |---|---|---|---|---|
-| S | 64/128/192/256 | 11.5M | 1.27 | 2–5 ms |
-| **M (start here)** | 96/192/288/384 | 25.2M | 2.77 | 5–11 ms |
-| L | 128/256/384/512 | 44.1M | 4.83 | 8–20 ms |
+| S | 64/128/192/256 | 11.5M | 2.54 | 2–5 ms |
+| **M (start here)** | 96/192/288/384 | 25.2M | 5.54 | 5–11 ms |
+| L | 128/256/384/512 | 44.1M | 9.66 | 8–20 ms |
 
 The times are arithmetic, not measurements: one B4096 core at 300 MHz, at 100% and 40% efficiency. Phase 1 replaces them with real numbers. The GPU can train any of these easily, so the board's speed decides the size.
 

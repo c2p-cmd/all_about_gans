@@ -160,14 +160,17 @@ class UNetCore(nn.Module):
 
 
 def count(ch: Tuple[int, int, int, int]) -> Tuple[int, int]:
-    """(params, MACs per pass) for a size, counted with forward hooks."""
+    """(params, FLOPs per pass) for a size, counted with forward hooks.
+
+    Convolutions only, which is nearly all of the work. One multiply plus one add = 2 FLOPs, so FLOPs = 2 x MACs.
+    """
     core = UNetCore(ch).eval()
-    macs = [0]
+    flops = [0]
 
     def hook(m, i, o):
         k = m.kernel_size[0] * m.kernel_size[1] * m.in_channels * m.out_channels // m.groups
         side = i[0] if isinstance(m, nn.ConvTranspose2d) else o
-        macs[0] += k * side.shape[2] * side.shape[3]
+        flops[0] += 2 * k * side.shape[2] * side.shape[3]
 
     for m in core.modules():
         if isinstance(m, (nn.Conv2d, nn.ConvTranspose2d)):
@@ -175,10 +178,10 @@ def count(ch: Tuple[int, int, int, int]) -> Tuple[int, int]:
     with torch.no_grad():
         y = core(torch.randn(1, 3, 32, 32), torch.randn(1, CDIM, 1, 1))
     assert y.shape == (1, 3, 32, 32)
-    return sum(p.numel() for p in core.parameters()), macs[0]
+    return sum(p.numel() for p in core.parameters()), flops[0]
 
 
 if __name__ == "__main__":
     for name, ch in SIZES.items():
-        p, g = count(ch)
-        print("%s %-22s %.1fM params  %.2f GMAC" % (name, ch, p / 1e6, g / 1e9))
+        p, f = count(ch)
+        print("%s %-22s %.1fM params  %.2f GFLOPs" % (name, ch, p / 1e6, f / 1e9))
