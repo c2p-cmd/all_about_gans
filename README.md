@@ -83,10 +83,8 @@ These are for the full-precision model, with the guidance strength tuned on the 
 
 ### Model Artifacts
 
-- [models_weights/](models_weights/) - Saved model checkpoints from training runs
+- [GANs/GANs/Weights/](GANs/GANs/Weights/) - Trained weights for every model in the app
   - SafeTensors format for efficient serialization
-  - Multiple snapshots across training epochs
-  - Generated image samples for evaluation
 
 ## Setup
 
@@ -130,10 +128,7 @@ Open [GANs/GANs.xcodeproj](GANs/GANs.xcodeproj) in Xcode to build and run the mo
 
 ## Training Results
 
-Model weights and generated samples are preserved in the [models_weights/](models_weights/) directory, organized by timestamp. Each training run includes:
-
-- Generator and discriminator/encoder-decoder weights
-- Generated image samples
+The final weights of the models in the app are in [GANs/GANs/Weights/](GANs/GANs/Weights/). Training snapshots and the image samples saved with them are not in this repository.
 
 ## Future Work
 
