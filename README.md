@@ -40,6 +40,7 @@ These are for the full-precision model, with the guidance strength tuned on the 
 
 - **Try it:** open the Xcode project (see [Setup](#setup)) and choose "UniGen: All Styles". The weights are included.
 <!-- - **Read more:** the [plan](unified/PLAN.md), the [results](unified/PHASE3_RESULTS.md) and [what the DPU supports](unified/kr260/SUPPORTED_OPS.md). -->
+- **Download the weights:** [c2p-cmd/unigen on Hugging Face](https://huggingface.co/c2p-cmd/unigen), for MLX, PyTorch and the KR260.
 - **Train it:** [unified/train.py](unified/train.py).
 
 ## Project Structure

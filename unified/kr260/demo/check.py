@@ -19,7 +19,7 @@ print("CondEncoder vs PyTorch: max difference %.2e (limit 1e-4)" % d)
 ok = d < 1e-4
 if len(sys.argv) > 2:
     # The scoring images: made on the DPU by run_board.py from known noise.
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(sys.argv[2]))))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(sys.argv[2])))
     from fid_jobs import jobs, noise_for
 
     e, seen = Engine(model), set()
