@@ -37,6 +37,11 @@ struct GenerationView: View {
                 Divider()
                     .padding(.vertical, 10)
                 
+                if vm.currentModelType == .unigen {
+                    UniGenControls(vm: $vm)
+                        .padding(.bottom, 10)
+                }
+                
                 SliderView(vm: $vm)
                 
                 Divider()
