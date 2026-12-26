@@ -13,6 +13,35 @@ This project implements and compares various generative models across different 
 - **Variational Autoencoders (VAEs)** for latent space representation
 - **Cross-platform deployment** through an iOS application
 
+## UniGen: one model for all four datasets
+
+![Random UniGen samples: doodles, photos, digits and clothing](screenshots/unigen_samples.png)
+
+*Random samples made on a MacBook, not hand-picked.*
+
+UniGen is a flow-matching model, not a GAN or a VAE. It starts from random noise and turns it into a 32×32 image in 20 steps. You choose a **style** (QuickDraw, CIFAR-10, MNIST or Fashion-MNIST) and a **class**, and you can mix two classes, such as a cat and a bird.
+
+It has 25 million parameters and uses only layers that an FPGA's neural network accelerator (DPU) can run. The same weights run on:
+
+| Device | How | Speed |
+|---|---|---|
+| iPhone | The app in [GANs/](GANs/) | About 0.08 s per image (37 images in about 3 s, timed by hand) |
+| Mac (M3 Pro) | The same app, or [Python with MLX](unified/mlx_port/) | About 0.05 s per image in batches |
+| AMD KRIA KR260 | 8-bit integers on the DPU, with a [web demo](unified/kr260/demo/) | About 0.3 s per colour image |
+
+FID scores (lower is better), from 10,000 images per style:
+
+| | CIFAR-10 | QuickDraw | MNIST | Fashion-MNIST |
+|---|---|---|---|---|
+| UniGen | 12.3 | 1.7 | 1.4 | 4.4 |
+| Real held-out images | 3.2 | 0.9 | 1.2 | 1.5 |
+
+These are for the full-precision model, with the guidance strength tuned on the same test images, so they are slightly optimistic. Cars and horses usually look good; cats and dogs are the weakest. Combinations missing from the training data, such as a photo of a mug, mostly don't work.
+
+- **Try it:** open the Xcode project (see [Setup](#setup)) and choose "UniGen: All Styles". The weights are included.
+- **Read more:** the [plan](unified/PLAN.md), the [results](unified/PHASE3_RESULTS.md) and [what the DPU supports](unified/kr260/SUPPORTED_OPS.md).
+- **Train it:** [unified/train.py](unified/train.py). The deployed model took 8 hours on one RTX PRO 6000.
+
 ## Project Structure
 
 ### Datasets & Implementations
@@ -118,6 +147,10 @@ Model weights and generated samples are preserved in the [models_weights/](model
 [![Watch the video](https://img.youtube.com/vi/-rIP5dT_nKY/maxresdefault.jpg)](https://youtu.be/-rIP5dT_nKY)
 
 ### [Watch this video on YouTube](https://youtu.be/-rIP5dT_nKY)
+
+## License
+
+The code is released under the [MIT License](LICENSE). The datasets are not included and have their own terms.
 
 ---
 
