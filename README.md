@@ -25,7 +25,7 @@ It has 25 million parameters and uses only layers that an FPGA's neural network 
 
 | Device | How | Speed |
 |---|---|---|
-| iPhone | The app in [GANs/](GANs/) | About 0.08 s per image (37 images in about 3 s, timed by hand) |
+| iPhone | The app in [GANs/](GANs/) | About 0.2 s per image (37 images in about 8 s, timed by hand) |
 | Mac (M3 Pro) | The same app, or [Python with MLX](unified/mlx_port/) | About 0.05 s per image in batches |
 | AMD KRIA KR260 | 8-bit integers on the DPU, with a [web demo](unified/kr260/demo/) | About 0.3 s per colour image |
 
