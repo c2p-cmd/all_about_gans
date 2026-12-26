@@ -12,6 +12,7 @@ struct GenerationView: View {
     let title: String
     
     @Environment(\.horizontalSizeClass) var horizontalSizeClass
+    @AppStorage("sharpPixels") private var sharpPixels = false
     
     var body: some View {
         ScrollView {
@@ -37,6 +38,11 @@ struct GenerationView: View {
                 Divider()
                     .padding(.vertical, 10)
                 
+                if vm.currentModelType == .unigen {
+                    UniGenControls(vm: $vm)
+                        .padding(.bottom, 10)
+                }
+                
                 SliderView(vm: $vm)
                 
                 Divider()
@@ -57,6 +63,12 @@ struct GenerationView: View {
                             .fontWeight(.regular)
                             .fontDesign(.rounded)
                             .foregroundStyle(.secondary)
+                        
+                        Toggle("Sharp pixels", isOn: $sharpPixels)
+                            .font(.subheadline)
+                            .fontDesign(.rounded)
+                            .fixedSize()
+                            .padding(.bottom, 5)
                         
                         LazyVGrid(columns: columns) {
                             ForEach(0..<vm.generatedImages.count, id: \.self) { idx in
@@ -218,6 +230,8 @@ struct SliderView: View {
 struct ImageView: View {
     let image: NativeImage
     
+    /// Off: smooth the small images when enlarging them. On: show every pixel as a square.
+    @AppStorage("sharpPixels") private var sharpPixels = false
     @State private var isPresented: Bool = false
     @State private var selection = PresentationDetent.large
     
@@ -279,9 +293,11 @@ struct ImageView: View {
 #if os(macOS)
         Image(nsImage: image)
             .resizable()
+            .interpolation(sharpPixels ? .none : .medium)
 #elseif os(iOS)
         Image(uiImage: image)
             .resizable()
+            .interpolation(sharpPixels ? .none : .medium)
 #endif
     }
 }

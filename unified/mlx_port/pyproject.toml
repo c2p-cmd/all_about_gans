@@ -1,0 +1,6 @@
+[project]
+name = "unigen"
+version = "0.1.0"
+description = "One small image generator for drawings, photos, digits and clothes, in MLX"
+requires-python = ">=3.11"
+dependencies = ["mlx", "numpy", "pillow"]

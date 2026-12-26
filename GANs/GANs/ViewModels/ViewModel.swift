@@ -32,6 +32,7 @@ enum DomainModelTypes: Int, CustomStringConvertible, CaseIterable {
     case cifar10dcgan
     case fashionmnistvae
     case quickDraw8cvae
+    case unigen
     
     var description: String {
         switch self {
@@ -45,6 +46,8 @@ enum DomainModelTypes: Int, CustomStringConvertible, CaseIterable {
             "Quick Draw 8 CVAE"
         case .fashionmnistvae:
             "Fashion MNIST VAE"
+        case .unigen:
+            "UniGen: All Styles"
         }
     }
     
@@ -60,6 +63,8 @@ enum DomainModelTypes: Int, CustomStringConvertible, CaseIterable {
             "**Google (2017)** Generates simple, black and white 28x28 sketches from 8 categories (like cat, basketball, mug) using a Conditional VAE (CVAE). You can select the class for generation. Here the model creates simple, cartoon-like sketches from Google's challenge."
         case .fashionmnistvae:
             "**Xiao, H. et al. (2017)** Generates 28x28 grayscale images of various clothing items (like shirts, bags, and boots) using a VAE. It produces smooth and varied images of apparel."
+        case .unigen:
+            "**Lipman, Y. et al. (2022)** One flow-matching model for all four datasets. It starts from noise and refines it into a 32x32 image in 20 steps. Pick a style and a class, or mix two classes."
         }
     }
     
@@ -75,6 +80,8 @@ enum DomainModelTypes: Int, CustomStringConvertible, CaseIterable {
             try VAE_QuickDraw8.loadPretrained()
         case .fashionmnistvae:
             try VAE_Fashion_MNIST.loadPretrained()
+        case .unigen:
+            try UniGen.loadPretrained()
         }
     }
     
@@ -90,6 +97,8 @@ enum DomainModelTypes: Int, CustomStringConvertible, CaseIterable {
             VAE_QuickDraw8.latentDim
         case .fashionmnistvae:
             VAE_Fashion_MNIST.latentDim
+        case .unigen:
+            UniGen.latentDim
         }
     }
     
@@ -106,6 +115,8 @@ enum DomainModelTypes: Int, CustomStringConvertible, CaseIterable {
             Label("Quick Draw 8 CVAE", systemImage: "pencil.and.outline")
         case .fashionmnistvae:
             Label("Fashion MNIST VAE", systemImage: "shoe.fill")
+        case .unigen:
+            Label("UniGen: All Styles", systemImage: "square.grid.2x2.fill")
         }
     }
     
@@ -121,6 +132,8 @@ enum DomainModelTypes: Int, CustomStringConvertible, CaseIterable {
             Color.vaeQuickDraw8
         case .fashionmnistvae:
             Color.vaeFashion
+        case .unigen:
+            Color.uniGen
         }
     }
 }
@@ -134,6 +147,9 @@ final class ViewModel {
     var modelInstance: Module?
     var generatedImages: [NativeImage] = []
     var imagesToGenerate: Float = 2
+    var uniGenStyle = "quickdraw"
+    var uniGenClass = "cat"
+    var uniGenMix: String?
     
     func setError(_ error: AppError) {
         self.error = error
@@ -211,6 +227,12 @@ final class ViewModel {
                 let output = vaeQuickDraw8.sample(num_samples: imageCount, labels: labels)
                 await MainActor.run {
                     self.generatedImages = output.compactMap { $0.grayscaleToNativeImage(denormalize: denormalizeSigmoid(_:)) }
+                }
+            } else if let unigen = modelInstance as? UniGen.Generator {
+                if let output = unigen.generate(style: uniGenStyle, class: uniGenClass, mixedWith: uniGenMix, count: imageCount) {
+                    await MainActor.run {
+                        self.generatedImages = output.compactMap { $0.rgbToNativeImage(denormalize: denormalizeTanH(_:)) }
+                    }
                 }
             } else {
                 print("Model instance is not a UnaryLayer nor VAE")

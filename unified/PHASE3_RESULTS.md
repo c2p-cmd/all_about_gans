@@ -1,0 +1,39 @@
+# Phases 2 and 3: scoring and rehearsal (2026-12-25)
+
+Size M, 30 minutes of training each, same seed and settings, EMA 0.999, RTX PRO 6000 Blackwell Max-Q. 20 Euler steps.
+FID: 10k samples against up to 50k training images. kNN / FD: the 8 original QuickDraw classes, same protocol as `quick_draw/vae/hand_tuned`.
+
+| | guidance | steps | FID CIFAR-10 | FID QuickDraw | FID MNIST | FID Fashion | kNN | FD |
+|---|---|---|---|---|---|---|---|---|
+| real held-out images | - | - | 3.15 | 0.89 | 1.18 | 1.46 | 0.879 | 1.00 |
+| hand-tuned CVAE (target) | - | - | - | - | - | - | 0.872 | 1.67 |
+| GroupNorm | 2.0 | 10,300 | 26.67 | 4.59 | 6.36 | 10.20 | 0.953 | 4.05 |
+| **BatchNorm** | 2.0 | 12,300 | 19.91 | 3.49 | 4.81 | 9.33 | 0.957 | 3.71 |
+| BatchNorm | 1.5 | | 22.10 | 3.22 | 3.24 | 7.16 | 0.922 | 2.24 |
+| BatchNorm | 1.25 | | 24.65 | 3.53 | 2.71 | 6.50 | 0.891 | 1.62 |
+| BatchNorm | 1.0 | | 28.26 | 4.51 | 2.86 | 6.43 | 0.828 | 1.34 |
+
+Guidance was picked on the same rows it is reported on, so the best rows are slightly optimistic.
+
+INT8 on the KR260 (BatchNorm model, guidance 1.5): one DPU subgraph, bit-identical to the simulation, 3.6% velocity error,
+0.301 s per image (0.280 s DPU). Mean pixel difference from the float model, same noise: QuickDraw 3.9, CIFAR-10 7.0,
+MNIST 2.2, Fashion 4.8 (out of 255). FID of INT8 images is not measured yet.
+
+Not tried yet from the plan's phase 3: `x * hardsigmoid(x)` in place of ReLU.
+
+# Phase 4: the two 8-hour runs (2026-12-25 and 26)
+
+Same scoring as above, guidance chosen per style (CIFAR-10 2.0, MNIST and Fashion 1.0; QuickDraw 1.25 for the first run, 1.1 for the second).
+
+| | FID CIFAR-10 | FID QuickDraw | FID MNIST | FID Fashion | kNN | FD | CIFAR-10 held-out loss gap |
+|---|---|---|---|---|---|---|---|
+| no dropout, BatchNorm frozen at 80% | 13.26 | 1.77 | 1.49 | 4.01 | 0.922 | 1.46 | +11.2% |
+| **dropout 0.13, no freeze (deployed)** | 12.33 | 1.70 | 1.35 | 4.36 | 0.901 | 1.31 | +4.3% |
+
+The first run overfitted CIFAR-10 (its FID at guidance 1.5 went 13.6 -> 14.7 between hours 4 and 8). Neither run copies training
+images in general (`memcheck.py`: 51-52% of samples are closer to training than to held-out photos, 50% = none).
+
+# Phases 5 and 6a: export and MLX
+
+Folding BatchNorm changes the output by at most 1.1e-5. On an M3 Pro, max difference from PyTorch: UNetCore 2.1e-5 (Python and
+Swift, fp32), full 20-step sample 1.0e-4 (Swift), UNetCore 0.039 in fp16. KR260 INT8 FID is still being measured.

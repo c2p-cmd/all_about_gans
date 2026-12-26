@@ -1,0 +1,132 @@
+{
+ "styles": [
+  "quickdraw",
+  "cifar10",
+  "mnist",
+  "fashion"
+ ],
+ "classes": [
+  "cat",
+  "basketball",
+  "bird",
+  "sword",
+  "ice cream",
+  "mug",
+  "fish",
+  "stop sign",
+  "airplane",
+  "car",
+  "truck",
+  "dog",
+  "frog",
+  "horse",
+  "ship",
+  "t-shirt",
+  "pants",
+  "sweater",
+  "shoe",
+  "bag",
+  "deer",
+  "dress",
+  "coat",
+  "sandal",
+  "shirt",
+  "ankle boot",
+  "0",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9"
+ ],
+ "style_classes": {
+  "quickdraw": [
+   "cat",
+   "basketball",
+   "bird",
+   "sword",
+   "ice cream",
+   "mug",
+   "fish",
+   "stop sign",
+   "airplane",
+   "car",
+   "truck",
+   "dog",
+   "frog",
+   "horse",
+   "ship",
+   "t-shirt",
+   "pants",
+   "sweater",
+   "shoe",
+   "bag"
+  ],
+  "cifar10": [
+   "airplane",
+   "car",
+   "bird",
+   "cat",
+   "deer",
+   "dog",
+   "frog",
+   "horse",
+   "ship",
+   "truck"
+  ],
+  "mnist": [
+   "0",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "fashion": [
+   "t-shirt",
+   "pants",
+   "sweater",
+   "dress",
+   "coat",
+   "sandal",
+   "shirt",
+   "shoe",
+   "bag",
+   "ankle boot"
+  ]
+ },
+ "channels": [
+  96,
+  192,
+  288,
+  384
+ ],
+ "no_style": 4,
+ "no_class": 36,
+ "steps": 20,
+ "guidance": {
+  "quickdraw": 1.1,
+  "cifar10": 2.0,
+  "mnist": 1.0,
+  "fashion": 1.0
+ },
+ "image": [
+  32,
+  32,
+  3
+ ],
+ "grey_styles": [
+  "quickdraw",
+  "mnist",
+  "fashion"
+ ],
+ "step": 192200
+}
