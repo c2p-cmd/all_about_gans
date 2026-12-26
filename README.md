@@ -39,8 +39,8 @@ FID scores (lower is better), from 10,000 images per style:
 These are for the full-precision model, with the guidance strength tuned on the same test images, so they are slightly optimistic. Cars and horses usually look good; cats and dogs are the weakest. Combinations missing from the training data, such as a photo of a mug, mostly don't work.
 
 - **Try it:** open the Xcode project (see [Setup](#setup)) and choose "UniGen: All Styles". The weights are included.
-- **Read more:** the [plan](unified/PLAN.md), the [results](unified/PHASE3_RESULTS.md) and [what the DPU supports](unified/kr260/SUPPORTED_OPS.md).
-- **Train it:** [unified/train.py](unified/train.py). The deployed model took 8 hours on one RTX PRO 6000.
+<!-- - **Read more:** the [plan](unified/PLAN.md), the [results](unified/PHASE3_RESULTS.md) and [what the DPU supports](unified/kr260/SUPPORTED_OPS.md). -->
+- **Train it:** [unified/train.py](unified/train.py).
 
 ## Project Structure
 
@@ -130,18 +130,11 @@ Open [GANs/GANs.xcodeproj](GANs/GANs.xcodeproj) in Xcode to build and run the mo
 
 The final weights of the models in the app are in [GANs/GANs/Weights/](GANs/GANs/Weights/). Training snapshots and the image samples saved with them are not in this repository.
 
-## Future Work
-
-- Extend to additional datasets (CelebA, ImageNet subsets)
-- Implement StyleGAN architectures
-- Enhance mobile app
-- Compare computational efficiency across architectures
-
 ## YouTube Link
 
-[![Watch the video](https://img.youtube.com/vi/-rIP5dT_nKY/maxresdefault.jpg)](https://youtu.be/-rIP5dT_nKY)
+[![Watch the video](https://img.youtube.com/vi/4-lVHswQO2E/maxresdefault.jpg)](https://youtu.be/4-lVHswQO2E)
 
-### [Watch this video on YouTube](https://youtu.be/-rIP5dT_nKY)
+### [Watch this video on YouTube](https://youtu.be/4-lVHswQO2E)
 
 ## License
 
@@ -149,5 +142,4 @@ The code is released under the [MIT License](LICENSE). The datasets are not incl
 
 ---
 
-**Course**: M608 Business Project in Computer Science  
 **Focus**: Image Generative Models, Mobile Deployment
