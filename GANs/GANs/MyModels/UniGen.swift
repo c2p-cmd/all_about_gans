@@ -37,7 +37,7 @@ enum UniGen: DomainModel {
     }
     
     static func title(forStyle style: String) -> String {
-        ["quickdraw": "Quick Draw", "cifar10": "CIFAR-10", "mnist": "MNIST", "fashion": "Fashion MNIST"][style] ?? style
+        ["quickdraw": "Quick Draw", "cifar10": "CIFAR-10", "mnist": "MNIST", "fashion": "Fashion"][style] ?? style
     }
     
     final class Generator: Module {

@@ -20,19 +20,24 @@ struct UniGenControls: View {
             .pickerStyle(.segmented)
             .labelsHidden()
             
-            HStack {
-                Picker("Class", selection: $vm.uniGenClass) {
-                    ForEach(classes, id: \.self) { Text($0.capitalized).tag($0) }
+            HStack(alignment: .top) {
+                captioned("Class") {
+                    Picker("Class", selection: $vm.uniGenClass) {
+                        ForEach(classes, id: \.self) { Text($0.capitalized).tag($0) }
+                    }
                 }
                 
-                Picker("Mix with", selection: $vm.uniGenMix) {
-                    Text("Nothing").tag(String?.none)
-                    ForEach(classes.filter { $0 != vm.uniGenClass }, id: \.self) {
-                        Text($0.capitalized).tag(String?.some($0))
+                captioned("Mix with") {
+                    Picker("Mix with", selection: $vm.uniGenMix) {
+                        Text("Nothing").tag(String?.none)
+                        ForEach(classes.filter { $0 != vm.uniGenClass }, id: \.self) {
+                            Text($0.capitalized).tag(String?.some($0))
+                        }
                     }
                 }
             }
             .pickerStyle(.menu)
+            .labelsHidden()
         }
         .fontDesign(.rounded)
         .padding(.horizontal)
@@ -44,5 +49,17 @@ struct UniGenControls: View {
         .onChange(of: vm.uniGenClass) {
             if vm.uniGenMix == vm.uniGenClass { vm.uniGenMix = nil }
         }
+    }
+    
+    /// iOS hides a menu picker's own label outside a Form, so show it above.
+    private func captioned(_ title: LocalizedStringKey, @ViewBuilder picker: () -> some View) -> some View {
+        VStack(spacing: 2) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            picker()
+        }
+        .frame(maxWidth: .infinity)
     }
 }
